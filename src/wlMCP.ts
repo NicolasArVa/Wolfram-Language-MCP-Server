@@ -39,5 +39,68 @@ export function createServer() {
         }
     );
 
+    server.registerTool(
+        "solveEquation",
+        {
+            description: "",
+            inputSchema: {
+                expression: z.string(),
+                variable: z.string().regex(
+                    /^[a-zA-Z][a-zA-Z0-9]*$/,
+                    "Must be a single variable name (alphanumeric, starting with a letter)"
+                )
+            }
+        },
+        async ({ expression, variable }) => {
+            const code = `Solve[${expression}, ${variable}]`;
+            const stdout = await executeWolframCode(code);
+            return { content: [{ type: "text", text: stdout.trim() }] };
+        }
+    )
+
+    server.registerTool(
+        "differentiate",
+        {
+            description: "",
+            inputSchema: {
+                expression: z.string(),
+                variable: z.string().regex(
+                    /^[a-zA-Z][a-zA-Z0-9]*$/,
+                    "Must be a single variable name (alphanumeric, starting with a letter)",
+                ),
+                order: z.number()
+            }
+        },
+        async ({ expression, variable, order }) => {
+            const code = `D[${expression}, {${variable}, ${order}}]`;
+            const stdout = await executeWolframCode(code);
+            return { content: [{ type: "text", text: stdout.trim() }] };
+        }
+    )
+
+    server.registerTool(
+        "integrate",
+        {
+            description: "",
+            inputSchema: {
+                expression: z.string(),
+                variable: z.string().regex(
+                    /^[a-zA-Z][a-zA-Z0-9]*$/,
+                    "Must be a single variable name (alphanumeric, starting with a letter)",
+                ),
+                min: z.number().optional(),
+                max: z.number().optional()
+            }
+        },
+        async ({ expression, variable, min, max }) => {
+            const has_bounds = min !== undefined && max !== undefined;
+            const code = has_bounds 
+            ? `Integrate[${expression}, {${variable}, ${min}, ${max}}]`
+            : `Integrate[${expression}, ${variable}]`
+            const stdout = await executeWolframCode(code);
+            return { content: [{ type: "text", text: stdout.trim() }] };
+        }
+    )
+
     return server;
 }
