@@ -72,7 +72,7 @@ function processQueue(): void {
     const next = queue.shift()!;
     const sentinel = `__EVAL_DONE_${randomUUID()}__`;
  
-    current = { sentinel, resolve: next.resolve, reject: next.reject, timeoutMs: next.timeoutMs };
+    current = { sentinel: sentinel, resolve: next.resolve, reject: next.reject, timeoutMs: next.timeoutMs };
  
     // Wrap the code so the sentinel is guaranteed to print, on its own line,
     // right after the real result -- regardless of whether the user's code
