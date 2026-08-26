@@ -11,4 +11,4 @@ COPY . .
 
 RUN npm run build
 
-CMD ["./build/index.js"]
+CMD ["node", "./build/index.js"]
